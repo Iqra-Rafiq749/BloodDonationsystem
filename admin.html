@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | Blood Donation Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.jpg" alt="Blood Donation System Logo">
+        <span>Blood Donation Management</span>
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="find-donor.html">Find a Donor</a>
+        <a href="hospitals.html">For Hospitals</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="admin.html" class="active">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1>Admin Portal</h1>
+      <button id="logout-btn" class="btn secondary hidden">Logout</button>
+    </div>
+
+    <div id="admin-alert" class="alert hidden"></div>
+
+    <!-- Setup First Admin View -->
+    <section id="setup-section" class="form-card hidden">
+      <h2>Create First Admin Account</h2>
+      <p class="muted">No admin user exists yet in the database. Create your initial admin account to manage donors and requests.</p>
+      <form id="setup-form">
+        <label>Admin Username
+          <input type="text" name="username" required maxlength="60" placeholder="admin">
+        </label>
+        <label>Password (minimum 8 characters)
+          <input type="password" name="password" required minlength="8">
+        </label>
+        <button type="submit" class="btn">Create Admin</button>
+      </form>
+    </section>
+
+    <!-- Login View -->
+    <section id="login-section" class="form-card hidden">
+      <h2>Admin Sign In</h2>
+      <form id="login-form">
+        <label>Username
+          <input type="text" name="username" required autocomplete="username">
+        </label>
+        <label>Password
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn">Login</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-section" class="hidden">
+      <p>Signed in as <strong id="admin-name">admin</strong>.</p>
+      <div class="stats">
+        <div class="stat"><strong id="adm-donors">0</strong><span>Total Donors</span></div>
+        <div class="stat"><strong id="adm-requests">0</strong><span>Total Requests</span></div>
+        <div class="stat"><strong id="adm-pending">0</strong><span>Pending Requests</span></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-donors">Manage Donors</button>
+        <button class="tab-btn" data-tab="tab-add-donor">+ Add Donor</button>
+        <button class="tab-btn" data-tab="tab-requests">Manage Blood Requests</button>
+        <button class="tab-btn" data-tab="tab-messages">Contact Messages</button>
+      </div>
+
+      <!-- Donors Table -->
+      <div id="tab-donors" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Blood</th><th>Age</th><th>Phone</th><th>City</th><th>Available</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adm-donors-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Add / Edit Donor Form -->
+      <div id="tab-add-donor" class="tab-panel hidden">
+        <form id="donor-form" class="form-card">
+          <h2 id="donor-form-title">Register New Donor</h2>
+          <input type="hidden" name="donor_id" id="donor_id">
+          <div class="form-grid">
+            <label>Full Name <input type="text" name="full_name" required maxlength="100"></label>
+            <label>Father / Guardian Name <input type="text" name="father_name" maxlength="100"></label>
+            <label>Gender
+              <select name="gender" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>Age (18-65) <input type="number" name="age" min="18" max="65" required></label>
+            <label>Blood Group
+              <select name="blood_group" required>
+                <option value="">Select</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </label>
+            <label>Contact Number <input type="text" name="phone" required maxlength="20"></label>
+            <label>Email <input type="email" name="email" maxlength="120"></label>
+            <label>City <input type="text" name="city" required maxlength="80"></label>
+            <label>Last Donation Date <input type="date" name="last_donation_date"></label>
+            <label class="full-span">Address <textarea name="address" rows="2"></textarea></label>
+            <label class="check full-span">
+              <input type="checkbox" name="available" checked> Currently available to donate
+            </label>
+          </div>
+          <button type="submit" class="btn">Save Donor</button>
+          <button type="button" id="cancel-edit-btn" class="btn secondary hidden">Cancel Edit</button>
+        </form>
+      </div>
+
+      <!-- Requests Table -->
+      <div id="tab-requests" class="tab-panel hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Hospital</th><th>Contact</th><th>Blood</th><th>Units</th><th>City</th><th>Urgency</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adm-requests-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Contact Messages -->
+      <div id="tab-messages" class="tab-panel hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Visit Again</th><th>Comment</th><th>Date</th></tr>
+            </thead>
+            <tbody id="adm-messages-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Blood Donation Management System. All Rights Reserved.</p>
+      <p class="api-status" id="api-status-text">Checking backend status...</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const alertEl = document.getElementById("admin-alert");
+    const setupSec = document.getElementById("setup-section");
+    const loginSec = document.getElementById("login-section");
+    const dashSec = document.getElementById("dashboard-section");
+    const logoutBtn = document.getElementById("logout-btn");
+    let cachedDonors = [];
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== tabId));
+    }
+
+    async function initPortal() {
+      setupSec.classList.add("hidden");
+      loginSec.classList.add("hidden");
+      dashSec.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+
+      if (BDMS.getToken()) {
+        try {
+          const auth = await BDMS.apiRequest("/auth.php");
+          document.getElementById("admin-name").textContent = auth.admin.username;
+          dashSec.classList.remove("hidden");
+          logoutBtn.classList.remove("hidden");
+          await refreshDashboard();
+          return;
+        } catch (_) {
+          BDMS.setToken("");
+        }
+      }
+
+      try {
+        const s = await BDMS.apiRequest("/setup_admin.php");
+        if (!s.has_admin) {
+          setupSec.classList.remove("hidden");
+        } else {
+          loginSec.classList.remove("hidden");
+        }
+      } catch (err) {
+        loginSec.classList.remove("hidden");
+        BDMS.showAlert(alertEl, "Cannot reach backend: " + err.message, "error");
+      }
+    }
+
+    async function refreshDashboard() {
+      const [stats, donorsData, reqData, msgData] = await Promise.all([
+        BDMS.apiRequest("/stats.php"),
+        BDMS.apiRequest("/donors.php?all=1"),
+        BDMS.apiRequest("/requests.php"),
+        BDMS.apiRequest("/contact.php")
+      ]);
+
+      document.getElementById("adm-donors").textContent = stats.total_donors ?? 0;
+      document.getElementById("adm-requests").textContent = stats.total_requests ?? 0;
+      document.getElementById("adm-pending").textContent = stats.pending_requests ?? 0;
+
+      cachedDonors = donorsData.donors || [];
+      document.getElementById("adm-donors-body").innerHTML = cachedDonors.length
+        ? cachedDonors.map(d => `
+          <tr>
+            <td>${d.donor_id}</td>
+            <td>${BDMS.esc(d.full_name)}</td>
+            <td><strong>${BDMS.esc(d.blood_group)}</strong></td>
+            <td>${d.age}</td>
+            <td>${BDMS.esc(d.phone)}</td>
+            <td>${BDMS.esc(d.city)}</td>
+            <td>${d.available ? "Yes" : "No"}</td>
+            <td>
+              <button class="btn small" onclick="editDonor(${d.donor_id})">Edit</button>
+              <button class="btn small danger" onclick="deleteDonor(${d.donor_id})">Delete</button>
+            </td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="8">No donors found.</td></tr>';
+
+      const reqs = reqData.requests || [];
+      document.getElementById("adm-requests-body").innerHTML = reqs.length
+        ? reqs.map(r => `
+          <tr>
+            <td>${r.request_id}</td>
+            <td>${BDMS.esc(r.hospital_name)}</td>
+            <td>${BDMS.esc(r.contact_phone || "-")}</td>
+            <td><strong>${BDMS.esc(r.blood_group)}</strong></td>
+            <td>${r.units}</td>
+            <td>${BDMS.esc(r.city)}</td>
+            <td><span class="${BDMS.badgeClass(r.urgency)}">${BDMS.esc(r.urgency)}</span></td>
+            <td>
+              <select id="req-status-${r.request_id}">
+                ${["Pending","Approved","Fulfilled","Rejected"].map(st =>
+                  `<option ${r.status === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td><button class="btn small" onclick="updateRequestStatus(${r.request_id})">Save</button></td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="9">No blood requests yet.</td></tr>';
+
+      const msgs = msgData.messages || [];
+      document.getElementById("adm-messages-body").innerHTML = msgs.length
+        ? msgs.map(m => `
+          <tr>
+            <td>${m.message_id}</td>
+            <td>${BDMS.esc(m.full_name)}</td>
+            <td>${BDMS.esc(m.email)}</td>
+            <td>${BDMS.esc(m.phone || "-")}</td>
+            <td>${BDMS.esc(m.visit_again || "-")}</td>
+            <td>${BDMS.esc(m.comment || "-")}</td>
+            <td>${BDMS.esc(m.created_at)}</td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="7">No contact messages yet.</td></tr>';
+    }
+
+    window.editDonor = function (id) {
+      const d = cachedDonors.find(x => x.donor_id === id);
+      if (!d) return;
+      const form = document.getElementById("donor-form");
+      document.getElementById("donor-form-title").textContent = "Edit Donor #" + id;
+      document.getElementById("donor_id").value = id;
+      form.full_name.value = d.full_name || "";
+      form.father_name.value = d.father_name || "";
+      form.gender.value = d.gender || "Male";
+      form.age.value = d.age || 18;
+      form.blood_group.value = d.blood_group || "";
+      form.phone.value = d.phone || "";
+      form.email.value = d.email || "";
+      form.city.value = d.city || "";
+      form.last_donation_date.value = d.last_donation_date || "";
+      form.address.value = d.address || "";
+      form.available.checked = Boolean(d.available);
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      switchTab("tab-add-donor");
+    };
+
+    window.deleteDonor = async function (id) {
+      if (!confirm("Delete donor #" + id + "?")) return;
+      try {
+        await BDMS.apiRequest("/donors.php?id=" + id, { method: "DELETE" });
+        BDMS.showAlert(alertEl, "Donor record deleted.", "success");
+        await refreshDashboard();
+      } catch (err) {
+        BDMS.showAlert(alertEl, err.message, "error");
+      }
+    };
+
+    window.updateRequestStatus = async function (id) {
+      const status = document.getElementById("req-status-" + id).value;
+      try {
+        await BDMS.apiRequest("/requests.php", {
+          method: "PUT",
+          body: JSON.stringify({ request_id: id, status })
+        });
+        BDMS.showAlert(alertEl, `Request #${id} updated to ${status}.`, "success");
+        await refreshDashboard();
+      } catch (err) {
+        BDMS.showAlert(alertEl, err.message, "error");
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initPortal();
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("setup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          const res = await BDMS.apiRequest("/setup_admin.php", {
+            method: "POST",
+            body: JSON.stringify(Object.fromEntries(fd.entries()))
+          });
+          BDMS.showAlert(alertEl, res.message, "success");
+          await initPortal();
+        } catch (err) {
+          BDMS.showAlert(alertEl, err.message, "error");
+        }
+      });
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          const res = await BDMS.apiRequest("/auth.php", {
+            method: "POST",
+            body: JSON.stringify(Object.fromEntries(fd.entries()))
+          });
+          BDMS.setToken(res.token);
+          BDMS.showAlert(alertEl, "Signed in successfully.", "success");
+          await initPortal();
+        } catch (err) {
+          BDMS.showAlert(alertEl, err.message, "error");
+        }
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        try { await BDMS.apiRequest("/auth.php", { method: "DELETE" }); } catch (_) {}
+        BDMS.setToken("");
+        BDMS.showAlert(alertEl, "Logged out.", "info");
+        await initPortal();
+      });
+
+      document.getElementById("cancel-edit-btn").addEventListener("click", () => {
+        const form = document.getElementById("donor-form");
+        form.reset();
+        document.getElementById("donor_id").value = "";
+        document.getElementById("donor-form-title").textContent = "Register New Donor";
+        document.getElementById("cancel-edit-btn").classList.add("hidden");
+        switchTab("tab-donors");
+      });
+
+      document.getElementById("donor-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const fd = new FormData(form);
+        const payload = Object.fromEntries(fd.entries());
+        payload.age = Number(payload.age);
+        payload.available = form.available.checked;
+        const editId = document.getElementById("donor_id").value;
+
+        try {
+          const res = await BDMS.apiRequest("/donors.php", {
+            method: editId ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+          });
+          BDMS.showAlert(alertEl, res.message, "success");
+          form.reset();
+          document.getElementById("donor_id").value = "";
+          document.getElementById("donor-form-title").textContent = "Register New Donor";
+          document.getElementById("cancel-edit-btn").classList.add("hidden");
+          await refreshDashboard();
+          switchTab("tab-donors");
+        } catch (err) {
+          BDMS.showAlert(alertEl, err.message, "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

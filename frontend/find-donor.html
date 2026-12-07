@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Find a Donor | Blood Donation Management System</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header>
     <div class="container header-inner">
@@ -34,10 +36,14 @@
       <label>Blood Group
         <select id="blood_group" name="blood_group">
           <option value="">All Blood Groups</option>
-          <option>A+</option><option>A-</option>
-          <option>B+</option><option>B-</option>
-          <option>AB+</option><option>AB-</option>
-          <option>O+</option><option>O-</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+          <option>O+</option>
+          <option>O-</option>
         </select>
       </label>
       <label>City
@@ -64,11 +70,14 @@
           </tr>
         </thead>
         <tbody id="donor-results">
-          <tr><td colspan="5">Loading donors...</td></tr>
+          <tr>
+            <td colspan="5">Loading donors...</td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p class="muted">Donor contact details should be used responsibly. Please confirm availability before arranging a donation.</p>
+    <p class="muted">Donor contact details should be used responsibly. Please confirm availability before arranging a
+      donation.</p>
   </main>
 
   <footer>
@@ -129,4 +138,5 @@
     });
   </script>
 </body>
+
 </html>
