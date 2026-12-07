@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Blood Donation Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <a href="index.html"><img src="assets/logo.jpg" alt="Blood Donation System Logo" width="100px"></a>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="find-donor.html">Find a Donor</a></li>
+                    <li><a href="hospitals.html">For Hospitals</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                    <li><a href="events.html">Events</a></li>
+                    <li><a href="contact.html" class="active">Contact Us</a></li>
+                    <li><a href="sitemap.html">Site Map</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Contact Us & Review</h1>
+        <p>Have a question, feedback, or want to get involved? Fill out the form below to reach us.</p>
+
+        <form id="review-form">
+            <div class="form-group">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Age:</label>
+                <input type="number" id="age" name="age" min="1">
+            </div>
+            <div class="form-group">
+                <label for="contact-no">Contact No:</label>
+                <input type="tel" id="contact-no" name="contact-no">
+            </div>
+            <div class="form-group">
+                <label for="education">Education:</label>
+                <input type="text" id="education" name="education">
+            </div>
+            <div class="form-group">
+                <label for="profession">Profession:</label>
+                <input type="text" id="profession" name="profession">
+            </div>
+            <div class="form-group">
+                <label for="hear-about">How did you hear about us?</label>
+                <select id="hear-about" name="hear-about">
+                    <option value="">Select an option</option>
+                    <option value="Social Media">Social Media</option>
+                    <option value="Friend/Family">Friend/Family</option>
+                    <option value="Hospital">Hospital</option>
+                    <option value="University">University</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Would you visit again?</label>
+                <div>
+                    <input type="radio" id="yes" name="visit-again" value="Yes">
+                    <label for="yes" style="display:inline; font-weight:normal;">Yes</label>
+                    <input type="radio" id="no" name="visit-again" value="No" style="margin-left: 15px;">
+                    <label for="no" style="display:inline; font-weight:normal;">No</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="comment">Comment:</label>
+                <textarea id="comment" name="comment" rows="5"></textarea>
+            </div>
+            <div class="form-group">
+                <input type="checkbox" id="signup" name="signup" checked>
+                <label for="signup" style="display:inline; font-weight:normal;">Sign me up for email updates</label>
+            </div>
+            <button type="submit">Submit Review</button>
+        </form>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Blood Donation Management System. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

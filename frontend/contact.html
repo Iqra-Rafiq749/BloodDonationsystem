@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Blood Donation Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.jpg" alt="Blood Donation System Logo">
+        <span>Blood Donation Management</span>
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="find-donor.html">Find a Donor</a>
+        <a href="hospitals.html">For Hospitals</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html" class="active">Contact Us</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Contact Us &amp; Review</h1>
+    <p>Have a question, feedback, or want to get involved? Fill out the form below to reach us.</p>
+
+    <div id="contact-alert" class="alert hidden"></div>
+
+    <form id="review-form" class="form-card">
+      <div class="form-grid">
+        <label>Full Name
+          <input type="text" id="name" name="name" required>
+        </label>
+        <label>Email
+          <input type="email" id="email" name="email" required>
+        </label>
+        <label>Age
+          <input type="number" id="age" name="age" min="1" max="120">
+        </label>
+        <label>Contact No
+          <input type="tel" id="contact-no" name="contact_no">
+        </label>
+        <label>Education
+          <input type="text" id="education" name="education">
+        </label>
+        <label>Profession
+          <input type="text" id="profession" name="profession">
+        </label>
+        <label>How did you hear about us?
+          <select id="hear-about" name="hear_about">
+            <option value="">Select an option</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Friend/Family">Friend/Family</option>
+            <option value="Hospital">Hospital</option>
+            <option value="University">University</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <div>
+          <span style="display:block;font-weight:600;font-size:14px;color:#444;">Would you visit again?</span>
+          <div class="radio-row">
+            <label><input type="radio" name="visit_again" value="Yes"> Yes</label>
+            <label><input type="radio" name="visit_again" value="No"> No</label>
+          </div>
+        </div>
+        <label class="full-span">Comment
+          <textarea id="comment" name="comment" rows="4"></textarea>
+        </label>
+        <label class="check full-span">
+          <input type="checkbox" id="signup" name="signup" checked> Sign me up for email updates
+        </label>
+      </div>
+      <button type="submit" class="btn">Submit Review</button>
+    </form>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Blood Donation Management System. All Rights Reserved.</p>
+      <p class="api-status" id="api-status-text">Checking backend status...</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("review-form");
+      const alertEl = document.getElementById("contact-alert");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertEl.classList.add("hidden");
+        const fd = new FormData(form);
+        const payload = Object.fromEntries(fd.entries());
+        payload.signup = form.signup.checked;
+
+        try {
+          const res = await BDMS.apiRequest("/contact.php", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          BDMS.showAlert(alertEl, res.message, "success");
+          form.reset();
+        } catch (err) {
+          BDMS.showAlert(alertEl, err.message, "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# AWS private keys & secrets (NEVER commit to GitHub)
+*.pem
+*.key
+.env
+.env.*
+
+# Assignment documents
+docs/*.docx
+docs/*.pdf
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.vscode/

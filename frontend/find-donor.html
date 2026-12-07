@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Donor | Blood Donation Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.jpg" alt="Blood Donation System Logo">
+        <span>Blood Donation Management</span>
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="find-donor.html" class="active">Find a Donor</a>
+        <a href="hospitals.html">For Hospitals</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Find a Blood Donor</h1>
+    <p>Search currently available registered donors by blood group and city.</p>
+
+    <form id="search-form" class="form-card search-form">
+      <label>Blood Group
+        <select id="blood_group" name="blood_group">
+          <option value="">All Blood Groups</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </label>
+      <label>City
+        <input type="text" id="city" name="city" placeholder="e.g., Lahore, Karachi, Islamabad">
+      </label>
+      <div>
+        <button type="submit" class="btn">Search</button>
+        <button type="button" id="reset-btn" class="btn secondary">Reset</button>
+      </div>
+    </form>
+
+    <div id="search-alert" class="alert hidden"></div>
+
+    <h2>Search Results <span id="result-count" class="muted"></span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Donor Name</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Contact Number</th>
+            <th>Last Donation</th>
+          </tr>
+        </thead>
+        <tbody id="donor-results">
+          <tr><td colspan="5">Loading donors...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Donor contact details should be used responsibly. Please confirm availability before arranging a donation.</p>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Blood Donation Management System. All Rights Reserved.</p>
+      <p class="api-status" id="api-status-text">Checking backend status...</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadDonors() {
+      const tbody = document.getElementById("donor-results");
+      const countEl = document.getElementById("result-count");
+      const alertEl = document.getElementById("search-alert");
+      alertEl.classList.add("hidden");
+
+      const blood = document.getElementById("blood_group").value;
+      const city = document.getElementById("city").value.trim();
+      const qs = new URLSearchParams();
+      if (blood) qs.set("blood_group", blood);
+      if (city) qs.set("city", city);
+
+      try {
+        const data = await BDMS.apiRequest("/donors.php?" + qs.toString());
+        const donors = data.donors || [];
+        countEl.textContent = `(${donors.length} found)`;
+        if (!donors.length) {
+          tbody.innerHTML = '<tr><td colspan="5">No matching available donors found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = donors.map(d => `
+          <tr>
+            <td>${BDMS.esc(d.full_name)}</td>
+            <td><strong>${BDMS.esc(d.blood_group)}</strong></td>
+            <td>${BDMS.esc(d.city)}</td>
+            <td>${BDMS.esc(d.phone)}</td>
+            <td>${BDMS.esc(d.last_donation_date || "N/A")}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="5">Unable to load donors from backend.</td></tr>';
+        BDMS.showAlert(alertEl, err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadDonors();
+      document.getElementById("search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        loadDonors();
+      });
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        document.getElementById("blood_group").value = "";
+        document.getElementById("city").value = "";
+        loadDonors();
+      });
+    });
+  </script>
+</body>
+</html>

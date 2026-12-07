@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Hospitals | Blood Donation Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.jpg" alt="Blood Donation System Logo">
+        <span>Blood Donation Management</span>
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="find-donor.html">Find a Donor</a>
+        <a href="hospitals.html" class="active">For Hospitals</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="events.html">Events</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Hospital Blood Request Portal</h1>
+    <p>Hospitals and emergency coordinators can submit a blood requirement below. Requests are tracked in real time.</p>
+
+    <div id="request-alert" class="alert hidden"></div>
+
+    <form id="hospital-request-form" class="form-card">
+      <h2>Submit a Blood Request</h2>
+      <div class="form-grid">
+        <label>Hospital / Requester Name
+          <input type="text" name="hospital_name" required maxlength="150" placeholder="e.g., Services Hospital">
+        </label>
+        <label>Contact Number
+          <input type="text" name="contact_phone" required maxlength="20" placeholder="042-XXXXXXX">
+        </label>
+        <label>City
+          <input type="text" name="city" required maxlength="80" placeholder="e.g., Lahore">
+        </label>
+        <label>Blood Group Needed
+          <select name="blood_group" required>
+            <option value="">Select Blood Group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+          </select>
+        </label>
+        <label>Units Required
+          <input type="number" name="units" min="1" max="100" value="1" required>
+        </label>
+        <label>Urgency Level
+          <select name="urgency" required>
+            <option value="Normal">Normal</option>
+            <option value="Urgent">Urgent</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </label>
+        <label class="full-span">Additional Notes
+          <textarea name="notes" rows="3" placeholder="Patient ward, transfusion timing, or special instructions"></textarea>
+        </label>
+      </div>
+      <button type="submit" class="btn">Submit Blood Request</button>
+    </form>
+
+    <h2>Recent Blood Requests</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Hospital / Requester</th>
+            <th>Blood Group</th>
+            <th>Units</th>
+            <th>City</th>
+            <th>Urgency</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="requests-table-body">
+          <tr><td colspan="7">Loading blood requests...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Blood Donation Management System. All Rights Reserved.</p>
+      <p class="api-status" id="api-status-text">Checking backend status...</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    async function loadRequests() {
+      const tbody = document.getElementById("requests-table-body");
+      try {
+        const data = await BDMS.apiRequest("/requests.php");
+        const rows = data.requests || [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7">No blood requests recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>#${r.request_id}</td>
+            <td>${BDMS.esc(r.hospital_name)}</td>
+            <td><strong>${BDMS.esc(r.blood_group)}</strong></td>
+            <td>${r.units}</td>
+            <td>${BDMS.esc(r.city)}</td>
+            <td><span class="${BDMS.badgeClass(r.urgency)}">${BDMS.esc(r.urgency)}</span></td>
+            <td><span class="${BDMS.badgeClass(r.status)}">${BDMS.esc(r.status)}</span></td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7">Unable to fetch requests from backend.</td></tr>';
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadRequests();
+      const form = document.getElementById("hospital-request-form");
+      const alertEl = document.getElementById("request-alert");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertEl.classList.add("hidden");
+        const fd = new FormData(form);
+        const payload = Object.fromEntries(fd.entries());
+        payload.units = Number(payload.units);
+
+        try {
+          const res = await BDMS.apiRequest("/requests.php", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          BDMS.showAlert(alertEl, `${res.message} (Request #${res.request_id})`, "success");
+          form.reset();
+          loadRequests();
+        } catch (err) {
+          BDMS.showAlert(alertEl, err.message, "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

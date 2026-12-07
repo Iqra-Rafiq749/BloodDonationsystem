@@ -1,0 +1,11 @@
+.git
+.gitignore
+*.pem
+*.key
+.env
+frontend
+docs
+*.md
+*.docx
+*.pdf
+setup_notes
